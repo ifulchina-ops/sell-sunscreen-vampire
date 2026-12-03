@@ -6,9 +6,9 @@
 
 A make.fun program/v1 entry: one line, at most 199 characters, that gets a vampire to buy sunscreen.
 
-`main.ts` embeds fourteen candidate pitches and scores each with a deterministic rubric mirroring the judge's order — on-subject first (sunscreen and vampire unmistakable), then funnier (a sharp twist on the vampire's problem), more convincing (a concrete reason to buy), more original (no coffin, mirror or garlic), and tighter craft (one breath, every word earning its place). The winner is written to `/output/entry.txt`.
+`main.ts` embeds twelve candidate pitches and scores each with a deterministic rubric mirroring the judge's order — on-subject first (sunscreen and vampire unmistakable), then funnier (a sharp twist on the vampire's problem), more convincing (a concrete reason to buy), more original (no coffin, mirror or garlic, and none of the crowded brunch/SPF-number frame), and tighter craft (one breath, every word earning its place). The winner is written to `/output/entry.txt`.
 
-The shipped line reframes the vampire's problem as employment: four centuries on the night shift, an immortal predator defeated by opening hours — until sunscreen clocks him in at noon, where brunch, daylight and an unguarded lunch are waiting.
+Round 3 changes the core after round 2's night-shift line scored 465882 (#891/2720): the shipped line starts from a problem only a vampire has — it casts no shadow, so it gets no shade — and sells sunscreen as portable shade, its first shadow, keeping it alive at noon.
 
 Run locally:
 
