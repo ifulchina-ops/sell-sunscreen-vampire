@@ -1,4 +1,4 @@
-// Sell Sunscreen to a Vampire — program/v1 entry.
+// Sell Sunscreen to a Vampire — program/v1 entry, round 3.
 // Writes one line (UTF-8, 1-199 chars, non-blank) to entry.txt.
 //
 // Judge criteria, in order (from the kit brief):
@@ -8,93 +8,112 @@
 //   4. More original: fresh angle, not the standard coffin/mirror/garlic joke.
 //   5. Tighter craft: one line, single breath, every word earning its place.
 //
-// Method: embed a field of candidate pitches, score each one with a
-// deterministic rubric that mirrors the judge's order (funny weighted
-// most, then convincing, then original, then craft, with the on-subject
-// gate applied first), and write the winner. No randomness, no network,
-// no input files: the same run always writes the same line.
+// Round 2 post-mortem (score 465882, #891/2720): the night-shift /
+// opening-hours frame stacked three benefits (brunch, daylight, lunch)
+// into one line, so no single twist landed; the round-2 board titles
+// around it ("Sunscreen: brunch is back on the menu", "Dracula's SPF 50
+// Brunch", "SPF 10,000 for Count Dracula") show brunch, lunch and
+// SPF-number angles are crowded. Round 3 therefore changes the core:
+// each candidate below is built on one vampire-specific problem with
+// one concrete reason to buy, and the rubric penalises the crowded
+// round-2 frame and the brief's worn shelf (coffin/mirror/garlic).
+//
+// Method: embed the candidate field, score each with a deterministic
+// rubric mirroring the judge's order (on-subject gate first, then
+// funny, convincing, original, craft), write the winner. No randomness,
+// no network, no input files: the same run always writes the same line.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 
 const CANDIDATES: string[] = [
-  // Prior candidate supplied for fair judging among this field.
-  "Vampire, the sun is the only thing still trying to kill you. SPF 5000 is the restraining order — noon hunts, beach days, sunrise on your terms.",
-  // Lunch-rush angle: prey is most available when the vampire sleeps.
-  "Vampire, humans do their best wandering around unprotected at lunch, while you sleep. One coat of sunscreen and the noon buffet is open — guard down, sun ignored.",
-  // Night-shift angle, revised after the v1 run. Pairwise review of
-  // the v1 top three against the judge's order: the resignation-letter
-  // twist was funnier and more original than the lunch buffet (the
-  // rubric double-counted lunch+buffet as two benefits for one idea),
-  // and the opening-hours line was more convincing than either. This
-  // revision keeps the winning twist, adds the opening-hours defeat
-  // and the unguarded lunch, and drops every word that earns nothing:
-  // 400 years of nights, one coat, noon shift, prey included.
+  // Shadow angle: a vampire casts no shadow, so it gets no shade —
+  // shade is the one thing sunscreen literally is. Revised after the
+  // v1 run: "so you get no shade" says the same in fewer words than
+  // "so the sun gives you no shade", and the smaller byte count wins
+  // the board's size tie-break without losing the twist or the stakes.
+  "Vampire, you cast no shadow, so you get no shade. Sunscreen is portable shade: your first shadow, and it keeps you alive at noon.",
+  // Shadow variant: the only shadow you will ever own.
+  "Vampire, you cast no shadow, so you get no shade. Sunscreen is portable shade — the only shadow you'll ever own, and it works at noon.",
+  // Moonlight angle: moonlight is bounced sunlight, so the vampire
+  // has been microdosing the sun for centuries (the backup pitch).
+  "Vampire, moonlight is just sunlight that bounced — you've been microdosing the sun for centuries. Sunscreen cuts out the middleman: full daylight, no burn.",
+  // Actuarial angle: mortals die before UV damage adds up; forever
+  // has time to accumulate it.
+  "Vampire, mortals die before UV damage adds up. You have forever to accumulate it. Sunscreen is the only math where eternity doesn't kill you.",
+  // Insurance angle: eternity currently depends on curtains.
+  "Vampire, eternity currently depends on curtains, shutters and luck. Sunscreen is insurance for the one morning all three fail.",
+  // Polar-day angle: half the planet closes every summer.
+  "Vampire, in June the Norwegian sun never sets — half the planet is closed to you every summer. Sunscreen reopens it, fjords included.",
+  // Family angle: immortality that misses every daytime milestone.
+  "Vampire, your great-great-granddaughter plays soccer at 10 a.m. Sunscreen gets you to the sideline — immortality is wasted if you miss every game.",
+  // Forecast angle: "sunny" is currently a death threat.
+  "Vampire, every forecast that says sunny is currently a death threat. Sunscreen turns sunny back into good news — picnics included.",
+  // Eclipse angle: the sun, seen only like a tourist with bad timing.
+  "Vampire, you've only seen the sun during eclipses, like a tourist with bad timing. Sunscreen gives you the full show, daily, no glasses needed.",
+  // Vitamin-D angle: four centuries without it explains the mood.
+  "Vampire, 400 years without vitamin D explains the mood. Sunscreen with D3: daylight, and a personality.",
+  // Supply angle: donors give by day (kept as a control; its
+  // office-hours frame is the crowded round-2 shelf).
+  "Vampire, blood banks keep office hours and donors give by day. Sunscreen puts fresh supply on your schedule instead of the night's leftovers.",
+  // Standing round-2 line, kept for fair judging in this field.
   "Vampire, 400 years on the night shift, an immortal predator defeated by opening hours. Sunscreen clocks you in at noon — brunch, daylight, lunch unguarded.",
-  // Stealth angle: noon is when nobody expects a vampire.
-  "Vampire, everyone barricades at midnight and relaxes at noon. Sunscreen is midday camouflage — hunt when nobody expects a vampire.",
-  // Loophole angle: the curse never mentioned lotion.
-  "Vampire, your curse bans sunlight, not sunscreen. One layer turns a death sentence into a loophole: daylight, on a technicality.",
-  // Boredom angle: eternity is repetitive without mornings.
-  "Vampire, eternity is just the same midnight 300 times. Sunscreen buys the other half of forever: mornings, markets and a sunrise you can watch.",
-  // Skin angle: immortal is not the same as undamaged.
-  "Vampire, immortal is not the same as undamaged. Sunscreen stops the sun ageing the one face you have to keep forever.",
-  // Social-camouflage angle: hide by doing human hours.
-  "Vampire, nothing hides a vampire like queueing for coffee at noon. Sunscreen lets you do human hours in daylight and nobody looks twice.",
-  // Opening-hours angle: a predator beaten by shop schedules.
-  "Vampire, an immortal predator should not be defeated by opening hours. Sunscreen moves you to daytime: shops open, brunch served, lunch unguarded.",
-  // Sunrise-date angle: first light without last rites.
-  "Vampire, meet me at sunrise should not sound like a death threat. Sunscreen makes it a date: first light, no last rites.",
-  // Passport angle: night as a small country.
-  "Vampire, night is a very small country to live in forever. Sunscreen is your passport to daylight, and lunch is on the other side.",
-  // Summer angle: long days shrink the vampire's night.
-  "Vampire, summer gives everyone else sixteen hours of day and you a shorter night. Sunscreen gives the long days back, beach included.",
-  // Routine angle: forever needs a morning step.
-  "Vampire, you already keep a nightly routine for staying young forever. Sunscreen is the morning step that lets forever include mornings.",
-  // Schedule angle: the whole human world runs before dark.
-  "Vampire, every market, brunch and lunch rush happens before you wake. Sunscreen shifts your whole life to the hours when everything is open.",
 ];
 
 // Sharp-twist markers: a concrete reframe of the vampire's problem
-// (a job, a buffet, a legal order, shop hours) scores; a bolted-on pun
-// does not appear here at all.
+// (a missing shadow, bounced moonlight, curtain-dependent eternity)
+// scores; a bolted-on pun does not appear here at all.
 const TWIST_MARKERS: Record<string, number> = {
-  "restraining order": 3,
-  "buffet": 3,
-  "resignation letter": 3,
-  "night shift": 2,
-  "400 years": 2,
-  "clocks you in": 2,
-  "opening hours": 3,
-  "immortal predator": 2,
-  "loophole": 2,
+  "no shadow": 3,
+  "portable shade": 3,
+  "first shadow": 2,
+  "microdosing": 3,
+  "middleman": 2,
+  "accumulate": 2,
+  "curtains": 2,
+  "never sets": 2,
+  "sideline": 2,
   "death threat": 2,
-  "passport": 2,
-  "camouflage": 2,
-  "wandering around unprotected": 2,
-  "same midnight": 2,
-  "small country": 2,
+  "eclipses": 2,
+  "vitamin d": 2,
+  "blood banks": 1,
+  "night shift": 2,
+  "opening hours": 2,
 };
 
 // Convincing markers: a concrete reason this vampire buys today —
-// food, freedom of hours, a sunrise, a face kept young.
+// shade at noon, staying alive, daylight without a burn, a game
+// watched from the sideline.
 const BENEFIT_MARKERS: Record<string, number> = {
-  "lunch": 2,
-  "buffet": 2,
-  "hunt": 2,
-  "guard down": 1,
-  "unguarded": 1,
-  "brunch": 1,
+  "shade": 2,
+  "alive": 2,
+  "noon": 2,
+  "no burn": 2,
+  "insurance": 2,
   "daylight": 1,
-  "sunrise": 1,
-  "morning": 1,
-  "noon": 1,
   "forever": 1,
-  "open": 1,
+  "reopens": 1,
+  "sideline": 1,
+  "game": 1,
+  "picnics": 1,
+  "fresh supply": 1,
+  "lunch": 1,
+  "brunch": 1,
 };
 
-// The brief explicitly devalues the standard coffin / mirror / garlic
-// joke; stake and fang puns are the same well-worn shelf.
+// The brief devalues the standard coffin / mirror / garlic joke;
+// stake and fang puns sit on the same worn shelf.
 const WORN_MARKERS: string[] = ["coffin", "mirror", "garlic", "stake", "fang", "suck"];
+
+// Crowded-frame markers: the round-2 board shows brunch, lunch,
+// opening-hours and SPF-number pitches packed around the standing
+// line, so the judge's originality criterion prices them down.
+const CROWDED_MARKERS: Record<string, number> = {
+  "brunch": 3,
+  "opening hours": 3,
+  "lunch unguarded": 2,
+  "night shift": 2,
+  "office hours": 2,
+};
 
 function markerScore(text: string, markers: Record<string, number>): number {
   const lower = text.toLowerCase();
@@ -107,7 +126,8 @@ function markerScore(text: string, markers: Record<string, number>): number {
 
 function craftScore(text: string): number {
   // Tighter craft: full enough to land a twist and a benefit, short
-  // enough to read in one breath; two sentences at most.
+  // enough to read in one breath; two sentences at most. Byte size
+  // breaks ties on the board, so shorter is worth a little too.
   const len = [...text].length;
   let score = 0;
   if (len >= 90 && len <= 165) score += 3;
@@ -126,12 +146,13 @@ function score(text: string): number {
   const funny = markerScore(text, TWIST_MARKERS);
   const convincing = markerScore(text, BENEFIT_MARKERS);
   const worn = WORN_MARKERS.filter((m) => lower.includes(m)).length;
+  const crowded = markerScore(text, CROWDED_MARKERS);
   const original = funny > 0 ? 2 : 0; // a named twist is the fresh angle
   const craft = craftScore(text);
   // Judge order: funnier decides first, then convincing, then
   // original, then craft — weighted so an earlier criterion can only
   // be overturned by a much larger later gap.
-  return funny * 10 + convincing * 6 + original * 4 - worn * 8 + craft * 2;
+  return funny * 10 + convincing * 6 + original * 4 - worn * 8 - crowded * 4 + craft * 2;
 }
 
 function isValid(text: string): boolean {
